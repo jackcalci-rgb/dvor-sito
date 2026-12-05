@@ -214,6 +214,13 @@ header.top .hl{display:flex;gap:.1rem;margin-left:1.25rem}
 .evhome .evc .evsum{margin:.2rem 0 0;font-size:.95rem;color:var(--muted,inherit)}
 .evfeat .evsum{font-size:1.15rem;line-height:1.55}
 </style>
+<style id="evso-css">
+.evso{position:relative;overflow:hidden}
+.evso>.evrib{position:absolute;z-index:5;top:1.6rem;left:-3.8rem;width:14rem;transform:rotate(-35deg);background:#B3261E;color:#fff;text-align:center;font:500 .78rem/2.3 var(--sans,"Jost",Arial,sans-serif);letter-spacing:.28em;text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.3);pointer-events:none}
+.evfeat.evso>.evrib{top:2.2rem;left:-4.4rem;width:18rem;font-size:.9rem;line-height:2.6}
+.btn.evsobtn,.btn.fill.evsobtn{background:#B3261E!important;border-color:#B3261E!important;color:#fff!important}
+@media (max-width:820px){.evfeat.evso>.evrib{top:1.5rem;left:-3.8rem;width:14rem;font-size:.78rem;line-height:2.3}}
+</style>
 </head>
 <body>
 <header class="top" id="top"><div class="in">
@@ -527,7 +534,7 @@ function merge(site,pren){var out=site.slice();
   pren.forEach(function(p){if(!p||!p.date)return;var s=null;for(var i=0;i<out.length;i++)if(!out[i]._p&&same(out[i],p)){s=out[i];break}
     if(!s){var n=Object.assign({},p);n._p=1;out.push(n);return}
     ['title_it','title_en','desc_it','desc_en','price','time','flyer','summary_it','summary_en'].forEach(function(k){if(!s[k]&&p[k])s[k]=p[k]});if(p.flyers&&p.flyers.length>1&&p.flyers.length>(s.flyer2?2:1)&&!(s.flyers&&s.flyers.length>1)){s.flyers=p.flyers;s.flyer=p.flyers[0]}
-    if(p.cancelled)s.cancelled=1;if(!s.link)s.link=p.link;s.page=p.page;s.alias=p.id;s._p=1});
+    if(p.cancelled)s.cancelled=1;s.soldOut=!!p.soldOut&&!p.cancelled;if(!s.link)s.link=p.link;s.page=p.page;s.alias=p.id;s._p=1});
   return out}
 function getJ(u,fb){return fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():fb}).catch(function(){return fb})}
 function load(cb){Promise.all([getJ('data/events.json',SEED),Promise.race([getJ(PREN,[]),new Promise(function(ok){setTimeout(function(){ok([])},5000)})])]).then(function(x){
@@ -550,21 +557,24 @@ function evGal(r,lb){var FL=evFl(r),n=FL.length,cur=0,w=el('div','evg'),tr=el('d
   tr.addEventListener('scroll',function(){clearTimeout(tr._t);tr._t=setTimeout(upd,60)});
   w.appendChild(tr);w.appendChild(pv);w.appendChild(nx);w.appendChild(cnt);w.appendChild(ds);upd();return w}
 function sm(r){var l=L();return String(l==='it'?(r.summary_it||r.summary_en||''):(r.summary_en||r.summary_it||'')).trim()}
+var WLB={it:'Lista d\'attesa',en:'Join the waiting list',de:'Warteliste',sl:'Čakalna lista',nl:'Wachtlijst'};
+function sorib(){return el('span','evrib','Sold out')}
+function soBtn(a,r){if(!r.soldOut)return;a.textContent=WLB[L()]||WLB.it;a.className+=' evsobtn';a.href=a.href+(a.href.indexOf('?')<0?'?':'&')+'attesa=1'}
 function onLang(f){new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']})}
 
 var MORE={it:['Leggi tutto','Mostra meno'],en:['Read more','Show less'],de:['Mehr lesen','Weniger anzeigen'],sl:['Preberi več','Pokaži manj'],nl:['Lees meer','Minder tonen']};
 function moreBtn(d){var m=MORE[L()]||MORE.it,x=el('button','evmore',m[0]);x.type='button';x.setAttribute('aria-expanded','false');
   x.addEventListener('click',function(){var o=d.classList.toggle('open');x.textContent=o?m[1]:m[0];x.setAttribute('aria-expanded',String(o))});return x}
-function card(r,past){var c=el('article','evc'+(past?' evpast':'')+(r.cancelled?' evx':''));if(r.cancelled)c.appendChild(rib());c.id='ev-'+r.id;c.appendChild(flyer(r,false));var b=el('div','evb');
+function card(r,past){var c=el('article','evc'+(past?' evpast':'')+(r.cancelled?' evx':''));if(r.cancelled)c.appendChild(rib());else if(r.soldOut&&!past){c.className+=' evso';c.appendChild(sorib())}c.id='ev-'+r.id;c.appendChild(flyer(r,false));var b=el('div','evb');
   if(!past&&!r.cancelled)b.appendChild(el('span','evcd',cd(r.date)));
   b.appendChild(el('h3',null,ttl(r)));b.appendChild(el('p','evdt',when(r)));if(sm(r))b.appendChild(el('p','evsum',sm(r)));var d=el('div','evd'+(sm(r)?' evhid':''));d.appendChild(paras(dsc(r)));b.appendChild(d);if(sm(r)?dsc(r):dsc(r).length>140)b.appendChild(moreBtn(d));
   if(r.price)b.appendChild(el('span','evpr',r.price));
-  var bt=el('div','evbt');if(!past&&!r.cancelled){var a=el('a','btn fill',T('book'));a.href=bookHref(r);a.target='_blank';a.rel='noopener';bt.appendChild(a)}var m=menuBtn(r);if(m)bt.appendChild(m);var pf=pdfBtn(r);if(pf)bt.appendChild(pf);var pa=allBtn(r);if(pa)bt.appendChild(pa);if(bt.children.length)b.appendChild(bt);c.appendChild(b);return c}
-function featured(r){var f=el('article','evfeat'+(r.cancelled?' evx':''));if(r.cancelled)f.appendChild(rib());f.id='ev-'+r.id;var l=el('div');l.appendChild(flyer(r,true));var x=el('div');
+  var bt=el('div','evbt');if(!past&&!r.cancelled){var a=el('a','btn fill',T('book'));a.href=bookHref(r);a.target='_blank';a.rel='noopener';soBtn(a,r);bt.appendChild(a)}var m=menuBtn(r);if(m)bt.appendChild(m);var pf=pdfBtn(r);if(pf)bt.appendChild(pf);var pa=allBtn(r);if(pa)bt.appendChild(pa);if(bt.children.length)b.appendChild(bt);c.appendChild(b);return c}
+function featured(r){var f=el('article','evfeat'+(r.cancelled?' evx':''));if(r.cancelled)f.appendChild(rib());else if(r.soldOut){f.className+=' evso';f.appendChild(sorib())}f.id='ev-'+r.id;var l=el('div');l.appendChild(flyer(r,true));var x=el('div');
   var top=el('div');top.appendChild(el('span','evtag',T('next')));if(!r.cancelled)top.appendChild(el('span','evcd',cd(r.date)));x.appendChild(top);
   x.appendChild(el('h2',null,ttl(r)));x.appendChild(el('p','evdt',when(r)));if(sm(r))x.appendChild(el('p','evsum',sm(r)));var d=el('div','evd');d.appendChild(paras(dsc(r)));x.appendChild(d);
   if(r.price)x.appendChild(el('span','evpr',r.price));
-  var bt=el('div','evbt');var a=el('a','btn fill',T('book'));a.href=bookHref(r);a.target='_blank';a.rel='noopener';if(!r.cancelled)bt.appendChild(a);var m=menuBtn(r);if(m)bt.appendChild(m);var pf=pdfBtn(r);if(pf)bt.appendChild(pf);var pa=allBtn(r);if(pa)bt.appendChild(pa);x.appendChild(bt);f.appendChild(l);f.appendChild(x);return f}
+  var bt=el('div','evbt');var a=el('a','btn fill',T('book'));a.href=bookHref(r);a.target='_blank';a.rel='noopener';soBtn(a,r);if(!r.cancelled)bt.appendChild(a);var m=menuBtn(r);if(m)bt.appendChild(m);var pf=pdfBtn(r);if(pf)bt.appendChild(pf);var pa=allBtn(r);if(pa)bt.appendChild(pa);x.appendChild(bt);f.appendChild(l);f.appendChild(x);return f}
 var UP=[],PAST=[];
 function render(){var nx=document.getElementById('ev-next'),ug=document.getElementById('ev-up-g'),pg=document.getElementById('ev-past');
   nx.textContent='';ug.textContent='';pg.textContent='';

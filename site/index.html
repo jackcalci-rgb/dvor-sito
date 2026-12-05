@@ -425,6 +425,13 @@ window.dvx=function(en,it){var l=document.documentElement.getAttribute('data-lan
 .evhome .evc .evsum{margin:.2rem 0 0;font-size:.95rem;color:var(--muted,inherit)}
 .evfeat .evsum{font-size:1.15rem;line-height:1.55}
 </style>
+<style id="evso-css">
+.evso{position:relative;overflow:hidden}
+.evso>.evrib{position:absolute;z-index:5;top:1.6rem;left:-3.8rem;width:14rem;transform:rotate(-35deg);background:#B3261E;color:#fff;text-align:center;font:500 .78rem/2.3 var(--sans,"Jost",Arial,sans-serif);letter-spacing:.28em;text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.3);pointer-events:none}
+.evfeat.evso>.evrib{top:2.2rem;left:-4.4rem;width:18rem;font-size:.9rem;line-height:2.6}
+.btn.evsobtn,.btn.fill.evsobtn{background:#B3261E!important;border-color:#B3261E!important;color:#fff!important}
+@media (max-width:820px){.evfeat.evso>.evrib{top:1.5rem;left:-3.8rem;width:14rem;font-size:.78rem;line-height:2.3}}
+</style>
 </head>
 <body>
 <header class="top" id="top"><div class="in">
@@ -1062,7 +1069,7 @@ function merge(site,pren){var out=site.slice();
   pren.forEach(function(p){if(!p||!p.date)return;var s=null;for(var i=0;i<out.length;i++)if(!out[i]._p&&same(out[i],p)){s=out[i];break}
     if(!s){var n=Object.assign({},p);n._p=1;out.push(n);return}
     ['title_it','title_en','desc_it','desc_en','price','time','flyer','summary_it','summary_en'].forEach(function(k){if(!s[k]&&p[k])s[k]=p[k]});if(p.flyers&&p.flyers.length>1&&p.flyers.length>(s.flyer2?2:1)&&!(s.flyers&&s.flyers.length>1)){s.flyers=p.flyers;s.flyer=p.flyers[0]}
-    if(p.cancelled)s.cancelled=1;if(!s.link)s.link=p.link;s.page=p.page;s.alias=p.id;s._p=1});
+    if(p.cancelled)s.cancelled=1;s.soldOut=!!p.soldOut&&!p.cancelled;if(!s.link)s.link=p.link;s.page=p.page;s.alias=p.id;s._p=1});
   return out}
 function getJ(u,fb){return fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():fb}).catch(function(){return fb})}
 function load(cb){Promise.all([getJ('data/events.json',SEED),Promise.race([getJ(PREN,[]),new Promise(function(ok){setTimeout(function(){ok([])},5000)})])]).then(function(x){
@@ -1085,9 +1092,12 @@ function evGal(r,lb){var FL=evFl(r),n=FL.length,cur=0,w=el('div','evg'),tr=el('d
   tr.addEventListener('scroll',function(){clearTimeout(tr._t);tr._t=setTimeout(upd,60)});
   w.appendChild(tr);w.appendChild(pv);w.appendChild(nx);w.appendChild(cnt);w.appendChild(ds);upd();return w}
 function sm(r){var l=L();return String(l==='it'?(r.summary_it||r.summary_en||''):(r.summary_en||r.summary_it||'')).trim()}
+var WLB={it:'Lista d\'attesa',en:'Join the waiting list',de:'Warteliste',sl:'Čakalna lista',nl:'Wachtlijst'};
+function sorib(){return el('span','evrib','Sold out')}
+function soBtn(a,r){if(!r.soldOut)return;a.textContent=WLB[L()]||WLB.it;a.className+=' evsobtn';a.href=a.href+(a.href.indexOf('?')<0?'?':'&')+'attesa=1'}
 function onLang(f){new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']})}
 
-function mini(r){var c=el('a','evc'+(r.cancelled?' evx':''));if(r.cancelled)c.appendChild(rib());c.href='eventi.html#ev-'+r.id;c.style.textDecoration='none';c.style.color='inherit';
+function mini(r){var c=el('a','evc'+(r.cancelled?' evx':''));if(r.cancelled)c.appendChild(rib());else if(r.soldOut){c.className+=' evso';c.appendChild(sorib())}c.href='eventi.html#ev-'+r.id;c.style.textDecoration='none';c.style.color='inherit';
   if(evFl(r).length>1)c.appendChild(evGal(r,false));else if(r.flyer){var i=document.createElement('img');i.className='evimg';i.src=upf(r.flyer);i.alt=ttl(r);i.loading='lazy';i.style.cursor='pointer';c.appendChild(i)}else c.appendChild(flyer(r,false));
   var b=el('div','evb');if(!r.cancelled)b.appendChild(el('span','evcd',cd(r.date)));b.appendChild(el('h3',null,ttl(r)));b.appendChild(el('p','evdt',when(r)));if(sm(r))b.appendChild(el('p','evsum',sm(r)));c.appendChild(b);return c}
 var UP=[];
