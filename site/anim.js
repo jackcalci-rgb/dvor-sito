@@ -39,7 +39,7 @@
       var text = row.querySelector('.ph') ? [].filter.call(row.children, function (c) { return c !== ph; }) : [row];
       var bits = [];
       text.forEach(function (t) { bits = bits.concat([].slice.call(t.children)); });
-      var tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 78%', once: true } });
+      var tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 78%', toggleActions: 'play none none none' } });
       if (ph) {
         tl.from(ph, { clipPath: 'inset(14% 10% 14% 10%)', duration: 1.4, ease: 'expo.out', clearProps: 'clipPath' }, 0);
         if (img) tl.from(img, { scale: 1.18, duration: 1.8, ease: 'expo.out' }, 0);
@@ -52,7 +52,7 @@
       if (el.closest('.split')) return;
       gsap.from(el, {
         autoAlpha: 0, y: 24, duration: 1, ease: EASE, clearProps: 'transform,opacity,visibility',
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true }
+        scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
       });
     });
 
@@ -60,9 +60,16 @@
     gsap.utils.toArray('.trio').forEach(function (g) {
       gsap.from(g.children, {
         autoAlpha: 0, y: 40, duration: 1, stagger: 0.14, ease: EASE, clearProps: 'transform,opacity,visibility',
-        scrollTrigger: { trigger: g, start: 'top 80%', once: true }
+        scrollTrigger: { trigger: g, start: 'top 80%', toggleActions: 'play none none none' }
       });
     });
+
+    /* 5. Menù e carta vini: le righe arrivano una dopo l'altra mentre si scende */
+    var righe = gsap.utils.toArray('.course .dish').filter(function (r) { return r.getBoundingClientRect().top > innerHeight; });
+    if (righe.length) {
+      gsap.set(righe, { autoAlpha: 0, y: 22 });
+      ScrollTrigger.batch(righe, { start: 'top 94%', once: true, onEnter: function (g) { gsap.to(g, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.06, ease: EASE, clearProps: 'transform,opacity,visibility' }); } });
+    }
 
     return function () { done(); };
   });
