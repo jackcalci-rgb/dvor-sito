@@ -5,6 +5,10 @@
   command = "python3 tools/make_test.py site build \"${URL:-https://www.osteriadvor.com}/\" && find build -name '*.php' -delete && rm -rf build/admin build/data"
   publish = "build"
 
+# Niente riscrittura dei link (/menu.html -> /menu): rompe l'hydration di React (errore 418).
+[build.processing.html]
+  pretty_urls = false
+
 [build.environment]
   PYTHON_VERSION = "3.11"
 
