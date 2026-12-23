@@ -1,0 +1,40 @@
+# Sito di prova su Netlify (non indicizzabile).
+# Copia site/ in build/ con noindex, robots "Disallow: /" e analytics spenti (tools/make_test.py),
+# poi toglie i file PHP: Netlify non li esegue e config.php non deve essere scaricabile.
+[build]
+  command = "python3 tools/make_test.py site build \"${URL:-https://www.osteriadvor.com}/\" && find build -name '*.php' -delete && rm -rf build/admin build/data"
+  publish = "build"
+
+[build.environment]
+  PYTHON_VERSION = "3.11"
+
+# Dati letti dal sito vero (solo lettura): orari, recensioni, giacenze vini, mescita, PDF eventi.
+[[redirects]]
+  from = "/orari.php"
+  to = "https://www.osteriadvor.com/orari.php"
+  status = 200
+[[redirects]]
+  from = "/reviews.php"
+  to = "https://www.osteriadvor.com/reviews.php"
+  status = 200
+[[redirects]]
+  from = "/vini-stock.php"
+  to = "https://www.osteriadvor.com/vini-stock.php"
+  status = 200
+[[redirects]]
+  from = "/mescita-live.php"
+  to = "https://www.osteriadvor.com/mescita-live.php"
+  status = 200
+[[redirects]]
+  from = "/mescita-img.php"
+  to = "https://www.osteriadvor.com/mescita-img.php"
+  status = 200
+[[redirects]]
+  from = "/evento-pdf.php"
+  to = "https://www.osteriadvor.com/evento-pdf.php"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
