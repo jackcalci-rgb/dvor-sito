@@ -2,7 +2,7 @@
 # Copia site/ in build/ con noindex, robots "Disallow: /" e analytics spenti (tools/make_test.py),
 # poi toglie i file PHP: Netlify non li esegue e config.php non deve essere scaricabile.
 [build]
-  command = "python3 tools/make_test.py site build \"${URL:-https://www.osteriadvor.com}/\" && find build -name '*.php' -delete && rm -rf build/admin build/data"
+  command = "python3 tools/make_test.py site build \"${URL:-https://www.osteriadvor.com}/\" && find build -name '*.php' -delete && rm -rf build/admin build/data && python3 tools/netlify_pulisci.py build"
   publish = "build"
 
 # Niente riscrittura dei link (/menu.html -> /menu): rompe l'hydration di React (errore 418).
