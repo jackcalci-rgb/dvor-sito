@@ -793,6 +793,68 @@ footer.confermato #scelta-titolo { color: var(--verde); }
   // terreno attorno, dello stesso colore dello sfondo, con le sole ombre
   pavimento(-40, -40, 94, 97, new THREE.MeshBasicMaterial({ color: SFONDO }), -0.02);
   pavimento(-6, -8, 28, 32, new THREE.ShadowMaterial({ opacity: 0.22 }), -0.01);
+
+  // ---- giardino attorno (prima versione semplice, da rifare con i dettagli veri):
+  //      prato, vialetto di ghiaia dall'ingresso, siepe bassa sul bordo, qualche albero e cespuglio.
+  //      Gli alberi stanno lontani dal lato da cui si guarda, così non coprono i tavoli.
+  (function giardino() {
+    var GX = -7, GZ = -10, GW = 31, GH = 35;
+    pavimento(GX, GZ, GW, GH, lambert(0x3f5230), -0.015);
+    // macchie di prato più chiaro e più scuro, per non avere un tappeto uniforme
+    var macchie = [], seme = 7;
+    function caso() { seme = (seme * 16807) % 2147483647; return (seme - 1) / 2147483646; }
+    for (var i = 0; i < 70; i++) {
+      var mx = GX + caso() * GW, mz = GZ + caso() * GH, r = 0.6 + caso() * 1.6;
+      if (mx > -0.5 && mx < 18.2 && mz > -4 && mz < 17.1) continue; // non dentro l'edificio, il pergolato e l'ingresso
+      macchie.push([mx, mz, r, caso() < 0.5 ? 0x4a5f37 : 0x36472a]);
+    }
+    macchie.forEach(function (m) {
+      var g = new THREE.CircleGeometry(m[2], 10);
+      var me = new THREE.Mesh(g, lambert(m[3]));
+      me.rotation.x = -Math.PI / 2; me.position.set(m[0], -0.012, m[1]); me.receiveShadow = true;
+      scene.add(me);
+    });
+    // vialetto di ghiaia dalla scala d'ingresso verso il parcheggio
+    pavimento(17.7, 7.45, GX + GW - 17.7, 1.7, lambert(0xa2957d), -0.008);
+    // ghiaia davanti al pergolato
+    pavimento(-0.6, -5.2, 9.8, 1.7, lambert(0xa2957d), -0.008);
+    // siepe bassa lungo il bordo del giardino, con l'apertura del vialetto
+    var siepe = lambert(0x2c3d22), hS = 0.9, sp = 0.5;
+    blocchi([
+      [GX, GZ, GW, sp], [GX, GZ + GH - sp, GW, sp],
+      [GX, GZ, sp, GH],
+      [GX + GW - sp, GZ, sp, 7.45 - GZ], [GX + GW - sp, 9.15, sp, GZ + GH - 9.15]
+    ], 0, hS, siepe, false);
+    // alberi: tronco e chioma; dietro e ai lati dell'edificio, rispetto a chi guarda
+    var alberi = [[-4.5, -7.5, 1.5], [1.5, -8.2, 1.3], [6.5, -8.0, 1.6], [11.5, -7.6, 1.4], [16.5, -6.5, 1.7], [21.5, -7.8, 1.5],
+                  [-4.8, -2.5, 1.2], [-5.0, 3.5, 1.5], [-4.6, 9.5, 1.3], [21.8, -1.5, 1.4], [22.0, 3.5, 1.2]];
+    var tronchi = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.16, 1, 7), lambert(0x4a3524), alberi.length);
+    var chiome = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), lambert(0x2f4a26), alberi.length * 2);
+    var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+    alberi.forEach(function (a, i) {
+      var h = 1.6 + a[2] * 0.6;
+      m4.compose(v.set(a[0], h / 2, a[1]), q.identity(), sc.set(1, h, 1)); tronchi.setMatrixAt(i, m4);
+      m4.compose(v.set(a[0], h + a[2] * 0.55, a[1]), q.identity(), sc.set(a[2], a[2] * 0.95, a[2])); chiome.setMatrixAt(i * 2, m4);
+      m4.compose(v.set(a[0] + a[2] * 0.35, h + a[2] * 1.05, a[1] - a[2] * 0.2), q.identity(), sc.set(a[2] * 0.7, a[2] * 0.7, a[2] * 0.7)); chiome.setMatrixAt(i * 2 + 1, m4);
+    });
+    scene.add(tronchi, chiome);
+    // cespugli bassi, anche verso chi guarda: non superano il metro
+    var cesp = [[-3, 14.5, 0.6], [-1.5, 19.5, 0.7], [3, 21.5, 0.55], [8, 22.0, 0.7], [13, 21.4, 0.6], [17.5, 19.0, 0.65], [20.5, 14.0, 0.6],
+                [19.5, 11.5, 0.5], [19.8, 5.5, 0.55], [-2.8, 6.5, 0.5], [9.8, -5.9, 0.45], [-1.4, -5.9, 0.45]];
+    var cm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), lambert(0x35512b), cesp.length);
+    cesp.forEach(function (c, i) { m4.compose(v.set(c[0], c[2] * 0.7, c[1]), q.identity(), sc.set(c[2] * 1.3, c[2], c[2] * 1.3)); cm.setMatrixAt(i, m4); });
+    scene.add(cm);
+    // lampioncini lungo il vialetto: luce calda di sera
+    var lampi = [];
+    for (var x = 19; x < GX + GW - 1; x += 2.2) { lampi.push([x, 7.25]); lampi.push([x, 9.35]); }
+    var pali = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 5), lambert(0x1a1816), lampi.length);
+    var luci = new THREE.InstancedMesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd28a }), lampi.length);
+    lampi.forEach(function (l, i) {
+      m4.compose(v.set(l[0], 0.3, l[1]), q.identity(), sc.set(1, 1, 1)); pali.setMatrixAt(i, m4);
+      m4.compose(v.set(l[0], 0.64, l[1]), q.identity(), sc.set(1, 1, 1)); luci.setMatrixAt(i, m4);
+    });
+    scene.add(pali, luci);
+  })();
   // tutto l'edificio in parquet, poi i disimpegni in pietra chiara
   pavimento(EDIFICIO.x, EDIFICIO.y, EDIFICIO.w, EDIFICIO.h, matParquet, 0, true);
   rooms.forEach(function (r) { if (r[4] === 'dist') pavimento(r[0], r[1], r[2], r[3], matPietra, 0.004); });
