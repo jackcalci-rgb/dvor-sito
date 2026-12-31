@@ -17,7 +17,7 @@ SCELTA = [
  (('Risotto', 'Risotto', 'Risotto', 'Rižota', 'Risotto'),
   ('Risotto al radicchio tardivo con Formadi Frant', 'Late radicchio risotto with Formadi Frant cheese', 'Risotto mit spätem Radicchio und Formadi Frant', 'Rižota s poznim radičem in sirom Formadi Frant', 'Risotto met late radicchio en Formadi Frant'), ['23', '3', '10']),
  (('Secondo', 'Main course', 'Hauptgang', 'Glavna jed', 'Hoofdgerecht'),
-  ('Brasato al vino rosso con purè', 'Red wine braise with mashed potatoes', 'Schmorbraten in Rotwein mit Kartoffelpüree', 'Dušena pečenka v rdečem vinu s pirejem', 'Stoofvlees in rode wijn met puree'), ['49', '48', '50', ('Lis Neris', 'Cabernet Sauvignon', '€&nbsp;46', 'images/vino-ss-lisneris-cs.png')]),
+  ('Brasato al vino rosso con purè', 'Red wine braise with mashed potatoes', 'Schmorbraten in Rotwein mit Kartoffelpüree', 'Dušena pečenka v rdečem vinu s pirejem', 'Stoofvlees in rode wijn met puree'), ['49', '48', '50', '112']),
  (('Dolce', 'Dessert', 'Dessert', 'Sladica', 'Dessert'),
   ('Panna cotta al Pelinkovac con crumble', 'Pelinkovac panna cotta with crumble', 'Panna cotta mit Pelinkovac und Crumble', 'Panna cotta s pelinkovcem in krušnimi drobtinami', 'Panna cotta met Pelinkovac en crumble'), ['59', '83']),
  (('Mezzanotte', 'Midnight', 'Mitternacht', 'Polnoč', 'Middernacht'),
@@ -30,9 +30,10 @@ def vino(w):
     li = re.search(r'<li class="wine[^"]*" data-w="%s".*?</li>' % w, h, re.S).group(0)
     prod = re.search(r'<span class="wn"><b>(.*?)</b>\s*(.*?)</span><span class="wf"', li, re.S)
     price = re.search(r'<span class="wp">(.*?)</span>', li).group(1)
+    desc = re.search(r'<p class="wdesc">(.*?)</p>', li, re.S).group(1)
     im = re.search(r'<img class="wph" src="([^"]+)"', li)
     src = im.group(1) if im else f'images/vino-ss-{w}.png'
-    return f'<li data-w="{w}"><img class="ssb" src="{src}" alt="" loading="lazy"><span class="ssn"><b>{prod.group(1)}</b><small>{prod.group(2)}</small></span><span class="ssp">{price}</span></li>'
+    return f'<li data-w="{w}"><img class="ssb" src="{src}" alt="" loading="lazy"><span class="ssn"><b>{prod.group(1)}</b><small>{prod.group(2)}</small><span class="ssd">{desc}</span></span><span class="ssp">{price}</span></li>'
 
 def card(portata, piatto, vini):
     return (f'<article class="wx"><div class="wx-top"><span class="wx-type">{sp(portata)}</span></div>'
@@ -90,7 +91,7 @@ CSS = ('<style id="ss">'
        '.ssbot img{height:88%;width:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7)) drop-shadow(0 0 18px rgba(226,194,122,.18))}'
        '.ssbot img:nth-child(4){height:100%}.ssbot img:nth-child(3),.ssbot img:nth-child(5){height:94%}'
        '@media (max-width:700px){.ssban{height:330px;margin:0 -0.5rem 2.2rem}.ssdate{font-size:3rem}.ssbot{gap:0}.ssbot img{height:70%}.ssbot img:nth-child(4){height:80%}.ssbot img:nth-child(3),.ssbot img:nth-child(5){height:75%}.ssbot img:nth-child(1),.ssbot img:nth-child(7){display:none}}'
-       '.ssb{width:34px;height:96px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}.ssn{flex:1;line-height:1.35}'
+       '.ssb{width:34px;height:96px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}.ssn{flex:1;line-height:1.35}.ssd{display:block;margin-top:.3rem;color:var(--muted);font-size:.86rem;line-height:1.5}'
        '.ss .wx-name b{font-size:1.45rem}.ss .wx-name b span{color:inherit;font-size:inherit}.ssl{list-style:none;margin:1rem 0 0;padding:0}'
        '.ssl li{display:flex;align-items:center;gap:.9rem;padding:.6rem 0;border-top:1px solid var(--line)}'
        '.ssl li b{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin-right:.4rem}.ssl small{color:var(--muted);font-size:.88rem}'
