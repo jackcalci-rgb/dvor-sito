@@ -11,7 +11,7 @@ SCELTA = [
  (('Aperitivo', 'Aperitif', 'Aperitif', 'Aperitiv', 'Aperitief'),
   ('Bollicine e polpettine', 'Sparkling wine and small meatballs', 'Schaumwein und Fleischbällchen', 'Peneče vino in mesne kroglice', 'Bubbels en gehaktballetjes'), ['68', '67', '77']),
  (('Antipasto', 'Starter', 'Vorspeise', 'Predjed', 'Voorgerecht'),
-  ('Millefoglie con spuma di formaggi e speck', 'Millefeuille with cheese mousse and speck', 'Millefeuille mit Käseschaum und Speck', 'Listnato testo s sirno peno in špehom', 'Millefeuille met kaasmousse en speck'), ['35', '32', '6']),
+  ('Millefoglie con spuma di formaggi e speck', 'Millefeuille with cheese mousse and speck', 'Millefeuille mit Käseschaum und Speck', 'Listnato testo s sirno peno in špehom', 'Millefeuille met kaasmousse en speck'), ['35', '32', '1']),
  (('Primo', 'First course', 'Erster Gang', 'Prvi hod', 'Eerste gang'),
   ('Mezze lune ai funghi con tartufo nero istriano', 'Mushroom half-moon pasta with Istrian black truffle', 'Halbmond-Teigtaschen mit Pilzen und schwarzem Istrien-Trüffel', 'Polmeseci z gobami in istrskim črnim tartufom', 'Halvemaantjes met paddenstoelen en zwarte Istrische truffel'), ['93', '34', '88']),
  (('Risotto', 'Risotto', 'Risotto', 'Rižota', 'Risotto'),
