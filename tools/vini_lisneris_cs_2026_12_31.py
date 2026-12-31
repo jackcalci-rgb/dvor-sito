@@ -1,5 +1,5 @@
 """Aggiunge Lis Neris Cabernet Sauvignon (46 €) ai rossi della carta vini, dopo il Fiegl Cabernet Sauvignon.
-Senza voce in DVOR_WMAP: in Odoo risulta 'non ordinabile' e la carta lo mostrerebbe esaurito."""
+Collegato a Mescita (DVOR_WMAP "112"): se in Mescita non è ordinabile la carta lo mostra esaurito."""
 import re
 P = 'site/vini.html'
 h = open(P, encoding='utf-8').read()
