@@ -9,7 +9,7 @@ def sp(t): return ''.join(f'<span class="{l}" lang="{l}">{x}</span>' for l, x in
 # (portata, piatto, [data-w dei vini])
 SCELTA = [
  (('Aperitivo', 'Aperitif', 'Aperitif', 'Aperitiv', 'Aperitief'),
-  ('Bollicine e polpettine', 'Sparkling wine and small meatballs', 'Schaumwein und Fleischbällchen', 'Peneče vino in mesne kroglice', 'Bubbels en gehaktballetjes'), ['68', '74', '77']),
+  ('Bollicine e polpettine', 'Sparkling wine and small meatballs', 'Schaumwein und Fleischbällchen', 'Peneče vino in mesne kroglice', 'Bubbels en gehaktballetjes'), ['68', '67', '77']),
  (('Antipasto', 'Starter', 'Vorspeise', 'Predjed', 'Voorgerecht'),
   ('Millefoglie con spuma di formaggi e speck', 'Millefeuille with cheese mousse and speck', 'Millefeuille mit Käseschaum und Speck', 'Listnato testo s sirno peno in špehom', 'Millefeuille met kaasmousse en speck'), ['35', '32', '6']),
  (('Primo', 'First course', 'Erster Gang', 'Prvi hod', 'Eerste gang'),
@@ -50,7 +50,7 @@ stars = ''.join(f'<circle cx="{random.uniform(0,1200):.0f}" cy="{random.uniform(
 svg = ('<svg class="ssfw" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + stars
        + burst(170, 120, 95, '#E2C27A') + burst(420, 70, 55, '#C46A5A', 14) + burst(800, 105, 80, '#F3E6C8', 16)
        + burst(1040, 150, 105, '#E2C27A', 20) + burst(610, 190, 45, '#E2C27A', 12) + burst(300, 260, 40, '#F3E6C8', 12) + '</svg>')
-BOTTIGLIE = ['74', '68', '59', '55', '83', '32', '10']
+BOTTIGLIE = ['73', '68', '59', '55', '83', '32', '10']
 def foto(w):
     li = re.search(r'<li class="wine[^"]*" data-w="%s".*?</li>' % w, h, re.S).group(0)
     return re.search(r'<img class="wph" src="([^"]+)"', li).group(1)
