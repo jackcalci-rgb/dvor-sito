@@ -17,7 +17,7 @@ SCELTA = [
  (('Risotto', 'Risotto', 'Risotto', 'Rižota', 'Risotto'),
   ('Risotto al radicchio tardivo con Formadi Frant', 'Late radicchio risotto with Formadi Frant cheese', 'Risotto mit spätem Radicchio und Formadi Frant', 'Rižota s poznim radičem in sirom Formadi Frant', 'Risotto met late radicchio en Formadi Frant'), ['23', '3', '10']),
  (('Secondo', 'Main course', 'Hauptgang', 'Glavna jed', 'Hoofdgerecht'),
-  ('Brasato al vino rosso con purè', 'Red wine braise with mashed potatoes', 'Schmorbraten in Rotwein mit Kartoffelpüree', 'Dušena pečenka v rdečem vinu s pirejem', 'Stoofvlees in rode wijn met puree'), ['49', '48', '50']),
+  ('Brasato al vino rosso con purè', 'Red wine braise with mashed potatoes', 'Schmorbraten in Rotwein mit Kartoffelpüree', 'Dušena pečenka v rdečem vinu s pirejem', 'Stoofvlees in rode wijn met puree'), ['49', '48', '50', ('Lis Neris', 'Cabernet Sauvignon', '€&nbsp;36', 'images/vino-ss-lisneris-cs.png')]),
  (('Dolce', 'Dessert', 'Dessert', 'Sladica', 'Dessert'),
   ('Panna cotta al Pelinkovac con crumble', 'Pelinkovac panna cotta with crumble', 'Panna cotta mit Pelinkovac und Crumble', 'Panna cotta s pelinkovcem in krušnimi drobtinami', 'Panna cotta met Pelinkovac en crumble'), ['59', '83']),
  (('Mezzanotte', 'Midnight', 'Mitternacht', 'Polnoč', 'Middernacht'),
@@ -25,6 +25,8 @@ SCELTA = [
 ]
 
 def vino(w):
+    if isinstance(w, tuple):
+        return f'<li><img class="ssb" src="{w[3]}" alt="" loading="lazy"><span class="ssn"><b>{w[0]}</b><small>{w[1]}</small></span><span class="ssp">{w[2]}</span></li>'
     li = re.search(r'<li class="wine[^"]*" data-w="%s".*?</li>' % w, h, re.S).group(0)
     prod = re.search(r'<span class="wn"><b>(.*?)</b>\s*(.*?)</span><span class="wf"', li, re.S)
     price = re.search(r'<span class="wp">(.*?)</span>', li).group(1)
