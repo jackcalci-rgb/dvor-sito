@@ -19,7 +19,7 @@ SCELTA = [
  (('Secondo', 'Main course', 'Hauptgang', 'Glavna jed', 'Hoofdgerecht'),
   ('Brasato al vino rosso con purè', 'Red wine braise with mashed potatoes', 'Schmorbraten in Rotwein mit Kartoffelpüree', 'Dušena pečenka v rdečem vinu s pirejem', 'Stoofvlees in rode wijn met puree'), ['49', '48', '50']),
  (('Dolce', 'Dessert', 'Dessert', 'Sladica', 'Dessert'),
-  ('Panna cotta al Pelinkovac con crumble', 'Pelinkovac panna cotta with crumble', 'Panna cotta mit Pelinkovac und Crumble', 'Panna cotta s pelinkovcem in krušnimi drobtinami', 'Panna cotta met Pelinkovac en crumble'), ['59', '83', '73']),
+  ('Panna cotta al Pelinkovac con crumble', 'Pelinkovac panna cotta with crumble', 'Panna cotta mit Pelinkovac und Crumble', 'Panna cotta s pelinkovcem in krušnimi drobtinami', 'Panna cotta met Pelinkovac en crumble'), ['59', '83']),
  (('Mezzanotte', 'Midnight', 'Mitternacht', 'Polnoč', 'Middernacht'),
   ('Cotechino e lenticchie', 'Cotechino sausage with lentils', 'Cotechino mit Linsen', 'Cotechino z lečo', 'Cotechino met linzen'), ['55', '78']),
 ]
@@ -50,7 +50,7 @@ stars = ''.join(f'<circle cx="{random.uniform(0,1200):.0f}" cy="{random.uniform(
 svg = ('<svg class="ssfw" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + stars
        + burst(170, 120, 95, '#E2C27A') + burst(420, 70, 55, '#C46A5A', 14) + burst(800, 105, 80, '#F3E6C8', 16)
        + burst(1040, 150, 105, '#E2C27A', 20) + burst(610, 190, 45, '#E2C27A', 12) + burst(300, 260, 40, '#F3E6C8', 12) + '</svg>')
-BOTTIGLIE = ['73', '68', '59', '55', '83', '32', '10']
+BOTTIGLIE = ['67', '68', '59', '55', '83', '32', '10']
 def foto(w):
     li = re.search(r'<li class="wine[^"]*" data-w="%s".*?</li>' % w, h, re.S).group(0)
     return re.search(r'<img class="wph" src="([^"]+)"', li).group(1)
